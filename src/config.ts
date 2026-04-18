@@ -1,0 +1,1 @@
+export const API_URL = 'https://proyecto-backend-jsv7.onrender.com/api';
