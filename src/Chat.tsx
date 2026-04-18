@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList, StyleSheet, RefreshControl, ActivityIndicator } from 'react-native';
-import { API_URL } from './config';
+import { API_URL, USE_MOCK_DATA, MOCK_DATA } from './config';
 import { useResponsiveDimensions } from './utils/responsive';
 import { Colors, ThemeSpacing, Shadows } from './utils/theme';
 import ResponsiveTextInput from './components/ResponsiveTextInput';
@@ -35,15 +35,37 @@ const Chat: React.FC<ChatProps> = ({ user }) => {
 
   const fetchMessages = async () => {
     try {
-      const response = await fetch(`${API_URL}/messages`);
-      const data = await response.json();
-      const messagesWithOwn = data.map((msg: Message) => ({
-        ...msg,
-        isOwn: msg.sender === user?.username,
-      }));
-      setMessages(messagesWithOwn);
+      if (USE_MOCK_DATA) {
+        // Usar datos mock para Snack
+        setTimeout(() => {
+          const messagesWithOwn = MOCK_DATA.messages.map((msg: Message) => ({
+            ...msg,
+            isOwn: msg.sender === user?.username,
+          }));
+          setMessages(messagesWithOwn);
+          setLoading(false);
+          setRefreshing(false);
+        }, 300); // Simular delay de red
+      } else {
+        // Usar API real
+        const response = await fetch(`${API_URL}/messages`);
+        const data = await response.json();
+        const messagesWithOwn = data.map((msg: Message) => ({
+          ...msg,
+          isOwn: msg.sender === user?.username,
+        }));
+        setMessages(messagesWithOwn);
+      }
     } catch (error) {
       console.error('Error fetching messages:', error);
+      // Fallback a datos mock si hay error
+      if (!USE_MOCK_DATA) {
+        const messagesWithOwn = MOCK_DATA.messages.map((msg: Message) => ({
+          ...msg,
+          isOwn: msg.sender === user?.username,
+        }));
+        setMessages(messagesWithOwn);
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);

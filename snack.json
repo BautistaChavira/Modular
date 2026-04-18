@@ -1,0 +1,33 @@
+{
+  "name": "PetConnect - App Responsiva",
+  "description": "Aplicación de mascotas con interfaz completamente responsiva",
+  "githubUrl": "https://github.com/[tu-usuario]/petconnect",
+  "expo": {
+    "name": "PetConnect",
+    "slug": "petconnect",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "platforms": ["ios", "android", "web"],
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

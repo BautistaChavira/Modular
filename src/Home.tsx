@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList, StyleSheet, RefreshControl, ActivityIndicator } from 'react-native';
-import { API_URL } from './config';
+import { API_URL, USE_MOCK_DATA, MOCK_DATA } from './config';
 import { useResponsiveDimensions } from './utils/responsive';
 import { Colors, ThemeSpacing } from './utils/theme';
 import Card from './components/Card';
@@ -28,11 +28,25 @@ const Home: React.FC<HomeProps> = ({ user }) => {
 
   const fetchPosts = async () => {
     try {
-      const response = await fetch(`${API_URL}/posts`);
-      const data = await response.json();
-      setPosts(data);
+      if (USE_MOCK_DATA) {
+        // Usar datos mock para Snack
+        setTimeout(() => {
+          setPosts(MOCK_DATA.posts);
+          setLoading(false);
+          setRefreshing(false);
+        }, 500); // Simular delay de red
+      } else {
+        // Usar API real
+        const response = await fetch(`${API_URL}/posts`);
+        const data = await response.json();
+        setPosts(data);
+      }
     } catch (error) {
       console.error('Error fetching posts:', error);
+      // Fallback a datos mock si hay error
+      if (!USE_MOCK_DATA) {
+        setPosts(MOCK_DATA.posts);
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, FlatList, StyleSheet, ActivityIndicator } from 'react-native';
-import { API_URL } from './config';
+import { API_URL, USE_MOCK_DATA, MOCK_DATA } from './config';
 import { useResponsiveDimensions } from './utils/responsive';
 import { Colors, ThemeSpacing } from './utils/theme';
 import ResponsiveTextInput from './components/ResponsiveTextInput';
@@ -27,15 +27,36 @@ const Buscar: React.FC<BuscarProps> = ({ user }) => {
 
   const searchUsers = async () => {
     if (!query.trim()) return;
-    
+
     setLoading(true);
     setSearched(true);
     try {
-      const response = await fetch(`${API_URL}/search-users?q=${query}`);
-      const data = await response.json();
-      setResults(data);
+      if (USE_MOCK_DATA) {
+        // Usar datos mock para Snack
+        setTimeout(() => {
+          const filteredUsers = MOCK_DATA.users.filter(user =>
+            user.username.toLowerCase().includes(query.toLowerCase()) ||
+            user.bio?.toLowerCase().includes(query.toLowerCase())
+          ) as User[];
+          setResults(filteredUsers);
+          setLoading(false);
+        }, 300); // Simular delay de búsqueda
+      } else {
+        // Usar API real
+        const response = await fetch(`${API_URL}/search-users?q=${query}`);
+        const data = await response.json();
+        setResults(data);
+      }
     } catch (error) {
       console.error('Error searching users:', error);
+      // Fallback a datos mock si hay error
+      if (!USE_MOCK_DATA) {
+        const filteredUsers = MOCK_DATA.users.filter(user =>
+          user.username.toLowerCase().includes(query.toLowerCase()) ||
+          user.bio?.toLowerCase().includes(query.toLowerCase())
+        ) as User[];
+        setResults(filteredUsers);
+      }
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Alert, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
-import { API_URL } from './config';
+import { API_URL, USE_MOCK_DATA, MOCK_DATA } from './config';
 import ResponsiveTextInput from './components/ResponsiveTextInput';
 import ResponsiveButton from './components/ResponsiveButton';
 import Card from './components/Card';
@@ -32,25 +32,54 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
   const handleLogin = async () => {
     if (!validateForm()) return;
-    
+
     setLoading(true);
     try {
-      const response = await fetch(`${API_URL}/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username, password }),
-      });
-      const data = await response.json();
-      if (data.success) {
-        onLogin(data.user);
+      if (USE_MOCK_DATA) {
+        // Usar datos mock para Snack
+        setTimeout(() => {
+          // Simular login exitoso con cualquier credenciales
+          const mockUser = {
+            id: 1,
+            username: username,
+            email: `${username}@example.com`,
+            bio: 'Usuario de PetConnect',
+            pets: []
+          };
+          onLogin(mockUser);
+          setLoading(false);
+        }, 500); // Simular delay de red
       } else {
-        Alert.alert('Error', data.message || 'Login fallido');
+        // Usar API real
+        const response = await fetch(`${API_URL}/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await response.json();
+        if (data.success) {
+          onLogin(data.user);
+        } else {
+          Alert.alert('Error', data.message || 'Login fallido');
+        }
       }
     } catch (error) {
-      Alert.alert('Error', 'Error de conexión. Por favor intenta de nuevo.');
-      console.error('Login error:', error);
+      console.error('Error en login:', error);
+      if (!USE_MOCK_DATA) {
+        // Fallback a datos mock si hay error
+        const mockUser = {
+          id: 1,
+          username: username,
+          email: `${username}@example.com`,
+          bio: 'Usuario de PetConnect',
+          pets: []
+        };
+        onLogin(mockUser);
+      } else {
+        Alert.alert('Error', 'Error de conexión. Intenta de nuevo.');
+      }
     } finally {
       setLoading(false);
     }

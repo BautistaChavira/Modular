@@ -26,7 +26,10 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.petconnect.app"
     },
-    "platforms": ["ios", "android"],
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "platforms": ["ios", "android", "web"],
     "plugins": [
       [
         "expo-font",
